@@ -1,0 +1,240 @@
+--// Chrome Hub 👑 V3 ELITE
+
+local KEY = "67"
+local KEY_FILE = "chromehub_key.txt"
+local SETTINGS_FILE = "chromehub_settings.json"
+
+local CoreGui = game:GetService("CoreGui")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- REMOVE OLD
+if CoreGui:FindFirstChild("ChromeElite") then
+    CoreGui.ChromeElite:Destroy()
+end
+
+local gui = Instance.new("ScreenGui", CoreGui)
+gui.Name = "ChromeElite"
+
+--========================
+-- SAVE / LOAD SETTINGS
+--========================
+local Settings = {
+    RGB = true,
+    Speed = false
+}
+
+pcall(function()
+    if readfile and isfile and isfile(SETTINGS_FILE) then
+        Settings = HttpService:JSONDecode(readfile(SETTINGS_FILE))
+    end
+end)
+
+local function save()
+    pcall(function()
+        if writefile then
+            writefile(SETTINGS_FILE, HttpService:JSONEncode(Settings))
+        end
+    end)
+end
+
+--========================
+-- KEY SYSTEM
+--========================
+local savedKey
+pcall(function()
+    if readfile and isfile and isfile(KEY_FILE) then
+        savedKey = readfile(KEY_FILE)
+    end
+end)
+
+local function createMainUI()
+
+-- MAIN FRAME
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,520,0,320)
+main.Position = UDim2.new(0.5,-260,0.5,-160)
+main.BackgroundColor3 = Color3.fromRGB(0,0,0)
+main.BackgroundTransparency = 0.2
+Instance.new("UICorner", main)
+
+-- TITLE
+local title = Instance.new("TextLabel", main)
+title.Size = UDim2.new(1,0,0,40)
+title.Text = "Chrome Hub 👑 V3 Elite"
+title.TextScaled = true
+title.BackgroundTransparency = 1
+title.TextColor3 = Color3.new(1,1,1)
+
+-- TABS
+local tabHolder = Instance.new("Frame", main)
+tabHolder.Size = UDim2.new(1,0,0,40)
+tabHolder.Position = UDim2.new(0,0,0,40)
+tabHolder.BackgroundTransparency = 1
+
+local function tab(name,x)
+    local b = Instance.new("TextButton", tabHolder)
+    b.Size = UDim2.new(0.33,0,1,0)
+    b.Position = UDim2.new(x,0,0,0)
+    b.Text = name
+    b.TextScaled = true
+    b.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    b.TextColor3 = Color3.new(1,1,1)
+    return b
+end
+
+local homeTab = tab("Home",0)
+local scriptsTab = tab("Scripts",0.33)
+local settingsTab = tab("Settings",0.66)
+
+-- PAGES
+local function page()
+    local f = Instance.new("Frame", main)
+    f.Size = UDim2.new(1,0,1,-80)
+    f.Position = UDim2.new(0,0,0,80)
+    f.BackgroundTransparency = 1
+    f.Visible = false
+    return f
+end
+
+local pages = {
+    Home = page(),
+    Scripts = page(),
+    Settings = page()
+}
+
+local function switch(name)
+    for _,v in pairs(pages) do v.Visible = false end
+    pages[name].Visible = true
+end
+
+homeTab.MouseButton1Click:Connect(function() switch("Home") end)
+scriptsTab.MouseButton1Click:Connect(function() switch("Scripts") end)
+settingsTab.MouseButton1Click:Connect(function() switch("Settings") end)
+
+switch("Home")
+
+--========================
+-- RGB LOOP
+--========================
+task.spawn(function()
+    local h = 0
+    while main.Parent do
+        h = (h + 0.005) % 1
+        if Settings.RGB then
+            main.BackgroundColor3 = Color3.fromHSV(h,0.3,0.1)
+        end
+        task.wait()
+    end
+end)
+
+--========================
+-- HOME
+--========================
+local welcome = Instance.new("TextLabel", pages.Home)
+welcome.Size = UDim2.new(1,0,0,50)
+welcome.Text = "Welcome to Chrome Hub 👑"
+welcome.TextScaled = true
+welcome.BackgroundTransparency = 1
+welcome.TextColor3 = Color3.new(1,1,1)
+
+--========================
+-- SCRIPTS PAGE
+--========================
+local exec = Instance.new("TextButton", pages.Scripts)
+exec.Size = UDim2.new(0.5,0,0,50)
+exec.Position = UDim2.new(0.25,0,0.2,0)
+exec.Text = "Run Script"
+exec.TextScaled = true
+exec.BackgroundColor3 = Color3.fromRGB(0,0,0)
+exec.TextColor3 = Color3.new(1,1,1)
+
+exec.MouseButton1Click:Connect(function()
+    print("Script executed")
+end)
+
+--========================
+-- SETTINGS PAGE
+--========================
+local rgbToggle = Instance.new("TextButton", pages.Settings)
+rgbToggle.Size = UDim2.new(0.5,0,0,40)
+rgbToggle.Position = UDim2.new(0.25,0,0.2,0)
+rgbToggle.Text = "RGB: "..tostring(Settings.RGB)
+rgbToggle.TextScaled = true
+
+rgbToggle.MouseButton1Click:Connect(function()
+    Settings.RGB = not Settings.RGB
+    rgbToggle.Text = "RGB: "..tostring(Settings.RGB)
+    save()
+end)
+
+local speedToggle = Instance.new("TextButton", pages.Settings)
+speedToggle.Size = UDim2.new(0.5,0,0,40)
+speedToggle.Position = UDim2.new(0.25,0,0.4,0)
+speedToggle.Text = "Speed: "..tostring(Settings.Speed)
+speedToggle.TextScaled = true
+
+speedToggle.MouseButton1Click:Connect(function()
+    Settings.Speed = not Settings.Speed
+    speedToggle.Text = "Speed: "..tostring(Settings.Speed)
+    save()
+
+    if Settings.Speed then
+        local char = LocalPlayer.Character
+        if char and char:FindFirstChild("Humanoid") then
+            char.Humanoid.WalkSpeed = 30
+        end
+    end
+end)
+
+-- CLOSE
+local close = Instance.new("TextButton", main)
+close.Size = UDim2.new(0,40,0,40)
+close.Position = UDim2.new(1,-45,0,5)
+close.Text = "X"
+close.TextScaled = true
+
+close.MouseButton1Click:Connect(function()
+    gui:Destroy()
+end)
+
+end
+
+--========================
+-- KEY UI
+--========================
+if savedKey ~= KEY then
+
+    local frame = Instance.new("Frame", gui)
+    frame.Size = UDim2.new(0,300,0,180)
+    frame.Position = UDim2.new(0.5,-150,0.5,-90)
+    frame.BackgroundColor3 = Color3.fromRGB(0,0,0)
+    frame.BackgroundTransparency = 0.2
+    Instance.new("UICorner", frame)
+
+    local box = Instance.new("TextBox", frame)
+    box.Size = UDim2.new(0.8,0,0,40)
+    box.Position = UDim2.new(0.1,0,0.3,0)
+    box.PlaceholderText = "Enter Key"
+    box.TextScaled = true
+
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.5,0,0,40)
+    btn.Position = UDim2.new(0.25,0,0.65,0)
+    btn.Text = "Unlock"
+    btn.TextScaled = true
+
+    btn.MouseButton1Click:Connect(function()
+        if box.Text == KEY then
+            if writefile then writefile(KEY_FILE, KEY) end
+            frame:Destroy()
+            createMainUI()
+        else
+            box.Text = "Wrong Key"
+        end
+    end)
+
+else
+    createMainUI()
+end
